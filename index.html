@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Admin | MyPersonalCreditScore.com</title>
 <meta name="robots" content="noindex, nofollow">
+<script>(function(){var t=null;try{t=localStorage.getItem("theme")}catch(e){}document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")})()</script>
 <link rel="icon" href="/logos/mpcslogo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,7 +15,13 @@
 <style>
 :root{--ink:#10213f;--muted:#5d6b85;--line:#e3e9f4;--bg:#eef2f9;--card:#fff;--navy:#0b1f4d;
 --blue:#2457f5;--teal:#0fb5a6;--amber:#f2a516;--rose:#e0475b;--violet:#7a5af8;--sky:#38b6ff}
-@media(prefers-color-scheme:dark){:root{--ink:#e8eefc;--muted:#9aa8c7;--line:#26365c;--bg:#0b1430;--card:#111d40;--navy:#050b1f}}
+:root{--grid:rgba(16,33,63,.09);color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;--ink:#f1f5ff;--muted:#b7c3de;--line:#2b3c66;--bg:#0a1330;--card:#12204a;--navy:#050b1f;--grid:rgba(255,255,255,.12)}
+:root[data-theme=dark] .tag.subscribed{background:#0f4d3b;color:#b8f5de}
+:root[data-theme=dark] .tag.unsubscribed{background:#5a1f2c;color:#ffd1d9}
+:root[data-theme=dark] .tab.on{background:var(--blue)}
+.themebtn{padding:.5rem .9rem;border-radius:9px;background:var(--bg);border:1px solid var(--line);color:var(--ink);font-weight:600;font-size:.82rem}
+.lcard .themebtn{float:right}
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:'IBM Plex Sans',system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5;min-height:100vh}
 h1,h2,h3,.num{font-family:'Manrope',system-ui,sans-serif}
@@ -78,6 +85,7 @@ th{font-weight:600;color:var(--muted);background:var(--bg)}
 <!-- LOGIN: only thing in the page until sign-in succeeds -->
 <div id="login">
   <form class="lcard" id="form" autocomplete="on">
+    <button type="button" class="themebtn" data-theme-toggle></button>
     <h1>Admin sign in</h1>
     <p>Solve the check, then sign in to open the dashboard.</p>
     <label for="email">Email</label>
@@ -100,7 +108,7 @@ th{font-weight:600;color:var(--muted);background:var(--bg)}
 <div class="wrap">
   <div class="top">
     <div><h1>Analytics dashboard</h1><small id="who"></small></div>
-    <div class="btns"><button class="btn" id="refresh">Refresh</button><button class="btn out" id="logout">Log out</button></div>
+    <div class="btns"><button class="btn" data-theme-toggle></button><button class="btn" id="refresh">Refresh</button><button class="btn out" id="logout">Log out</button></div>
   </div>
 
   <div class="stats">
@@ -187,6 +195,7 @@ async function boot() {
     d.appendChild($("dashTpl").content.cloneNode(true));
     document.body.appendChild(d);
     wire();
+    applyTheme(document.documentElement.dataset.theme);
   }
   $("who").textContent = session.user.email;
   loadAll();
@@ -209,7 +218,20 @@ function wire() {
 
 /* ---------- Chart helper ---------- */
 Chart.defaults.font.family = "'IBM Plex Sans',system-ui,sans-serif";
-Chart.defaults.color = getComputedStyle(document.documentElement).getPropertyValue("--muted").trim() || "#5d6b85";
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem("theme", t); } catch (e) {}
+  const cs = getComputedStyle(document.documentElement);
+  Chart.defaults.color = cs.getPropertyValue("--ink").trim();
+  Chart.defaults.borderColor = cs.getPropertyValue("--grid").trim();
+  document.querySelectorAll("[data-theme-toggle]").forEach(b => b.textContent = t === "dark" ? "Light mode" : "Dark mode");
+}
+document.addEventListener("click", e => {
+  if (!e.target.closest("[data-theme-toggle]")) return;
+  applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+  if ($("dash")) loadAll();
+});
+applyTheme(document.documentElement.dataset.theme);
 function draw(id, cfg) {
   charts[id]?.destroy();
   cfg.options = Object.assign({ responsive: true, maintainAspectRatio: false }, cfg.options);
