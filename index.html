@@ -2,619 +2,333 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin Dashboard | MyPersonalCreditScore.com</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin | MyPersonalCreditScore.com</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="/logos/mpcslogo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.min.js"></script>
 <style>
-  :root{--navy:#0a1a4a;--blue:#0a55ff;--cyan:#12d4ff;--green:#00d95f;
-        --red:#e54b4b;--ink:#0a1a4a;--muted:#5b6b8c;--line:#e6ecf7;--bg:#f5f8ff}
-  *{margin:0;padding:0;box-sizing:border-box}
-  body{font-family:'Nunito',system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55;min-height:100vh}
-  a{color:inherit;text-decoration:none}
-  button{font-family:inherit;cursor:pointer;border:none}
-  .wrap{max-width:1280px;margin:0 auto;padding:0 1.5rem}
+:root{--ink:#10213f;--muted:#5d6b85;--line:#e3e9f4;--bg:#eef2f9;--card:#fff;--navy:#0b1f4d;
+--blue:#2457f5;--teal:#0fb5a6;--amber:#f2a516;--rose:#e0475b;--violet:#7a5af8;--sky:#38b6ff}
+@media(prefers-color-scheme:dark){:root{--ink:#e8eefc;--muted:#9aa8c7;--line:#26365c;--bg:#0b1430;--card:#111d40;--navy:#050b1f}}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'IBM Plex Sans',system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5;min-height:100vh}
+h1,h2,h3,.num{font-family:'Manrope',system-ui,sans-serif}
+button{font:inherit;cursor:pointer;border:0}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.hidden{display:none!important}
 
-  /* ---------- LOGIN ---------- */
-  .login-screen{
-    min-height:100vh;display:grid;place-items:center;padding:2rem;
-    background:linear-gradient(135deg,#f5f8ff 0%,#e8f0ff 100%);
-  }
-  .login-card{
-    width:100%;max-width:400px;background:#fff;border-radius:20px;
-    padding:2.5rem;box-shadow:0 25px 60px -20px rgba(10,85,255,.35);
-  }
-  .login-card h1{font-size:1.6rem;font-weight:900;margin-bottom:.4rem;color:var(--navy)}
-  .login-card p{color:var(--muted);font-weight:600;margin-bottom:1.6rem;font-size:.92rem}
-  .login-card label{display:block;font-size:.82rem;font-weight:800;color:var(--navy);margin-bottom:.4rem}
-  .login-card input{
-    width:100%;padding:.85rem 1rem;border:1.5px solid var(--line);border-radius:11px;
-    font-family:inherit;font-size:.95rem;margin-bottom:1rem;color:var(--ink);
-  }
-  .login-card input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 4px rgba(18,212,255,.15)}
-  .login-card button{
-    width:100%;padding:.9rem;border-radius:11px;color:#fff;font-weight:900;font-size:.95rem;
-    background:linear-gradient(135deg,var(--cyan),var(--blue));transition:transform .15s;
-  }
-  .login-card button:hover:not(:disabled){transform:translateY(-2px)}
-  .login-card button:disabled{opacity:.6;cursor:not-allowed}
-  .login-msg{margin-top:1rem;padding:.75rem 1rem;border-radius:10px;font-weight:700;font-size:.88rem;display:none}
-  .login-msg.error{display:block;background:#fff0f0;color:#a4001d;border:1px solid #f5c2c7}
-  .login-msg.info{display:block;background:#eef4ff;color:#0a55ff;border:1px solid #c9dbff}
+/* login */
+#login{min-height:100vh;display:grid;place-items:center;padding:1.5rem;background:var(--navy)}
+.lcard{width:100%;max-width:400px;background:var(--card);border-radius:14px;padding:2rem}
+.lcard h1{font-size:1.5rem;font-weight:800;margin-bottom:.25rem}
+.lcard p{color:var(--muted);font-size:.9rem;margin-bottom:1.4rem}
+label{display:block;font-size:.85rem;font-weight:600;margin:.8rem 0 .3rem}
+input{width:100%;padding:.75rem .9rem;border:1px solid var(--line);border-radius:9px;font:inherit;background:var(--bg);color:var(--ink)}
+.cap{display:flex;align-items:center;gap:.7rem;padding:.8rem;border:1px dashed var(--muted);border-radius:9px;margin-top:.8rem;background:var(--bg)}
+.cap b{font-family:'Manrope';font-size:1.35rem;letter-spacing:.08em;user-select:none;white-space:nowrap}
+.cap input{margin:0;max-width:110px}
+.cap button{background:none;color:var(--blue);font-weight:600;margin-left:auto}
+.go{width:100%;margin-top:1.2rem;padding:.85rem;border-radius:9px;background:var(--blue);color:#fff;font-weight:700}
+.go:disabled{opacity:.6}
+#msg{margin-top:.9rem;font-size:.88rem;font-weight:500;min-height:1.2em}
+#msg.err{color:var(--rose)}
 
-  /* ---------- DASHBOARD ---------- */
-  .dash-screen{display:none;padding:1.5rem 0 3rem}
-  .dash-header{
-    display:flex;justify-content:space-between;align-items:center;
-    padding:1rem 1.5rem;background:#fff;border-radius:14px;margin-bottom:1.5rem;
-    box-shadow:0 4px 20px -10px rgba(10,85,255,.15);
-  }
-  .dash-header h1{font-size:1.3rem;font-weight:900;color:var(--navy)}
-  .dash-header .email{font-size:.82rem;color:var(--muted);font-weight:700}
-  .logout-btn{
-    padding:.55rem 1.1rem;border-radius:10px;background:#fff;color:var(--red);
-    font-weight:800;font-size:.85rem;border:1.5px solid #ffd0d0;transition:background .15s;
-  }
-  .logout-btn:hover{background:#fff5f5}
-
-  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:1.5rem}
-  .stat-card{
-    background:#fff;border-radius:14px;padding:1.3rem;position:relative;overflow:hidden;
-    box-shadow:0 4px 20px -10px rgba(10,85,255,.15);
-  }
-  .stat-card .label{font-size:.78rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.5rem}
-  .stat-card .value{font-size:2rem;font-weight:900;color:var(--navy);line-height:1}
-  .stat-card .sub{font-size:.78rem;color:var(--muted);font-weight:600;margin-top:.4rem}
-  .stat-card.blue   .value{color:var(--blue)}
-  .stat-card.green  .value{color:var(--green)}
-  .stat-card.orange .value{color:#f59e0b}
-  .stat-card.red    .value{color:var(--red)}
-
-  .chart-grid{display:grid;grid-template-columns:2fr 1fr;gap:1rem;margin-bottom:1.5rem}
-  @media(max-width:860px){.chart-grid{grid-template-columns:1fr}}
-
-  .panel{background:#fff;border-radius:14px;padding:1.3rem;box-shadow:0 4px 20px -10px rgba(10,85,255,.15)}
-  .panel h2{font-size:1rem;font-weight:900;color:var(--navy);margin-bottom:1rem}
-  .panel canvas{max-height:280px}
-
-  .tabs{display:flex;gap:.5rem;margin-bottom:1rem;flex-wrap:wrap}
-  .tab{
-    padding:.55rem 1.2rem;border-radius:99px;font-weight:800;font-size:.85rem;
-    background:#fff;color:var(--muted);border:1.5px solid var(--line);transition:.15s;
-  }
-  .tab:hover{color:var(--blue);border-color:#c9dbff}
-  .tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
-
-  table{width:100%;border-collapse:collapse}
-  th,td{padding:.7rem .8rem;text-align:left;font-size:.85rem;border-bottom:1px solid var(--line)}
-  th{font-weight:900;color:var(--navy);text-transform:uppercase;font-size:.72rem;letter-spacing:.06em;background:var(--bg)}
-  tbody tr:hover{background:#f9fbff}
-  td{color:#2a3d5c;font-weight:600}
-  td.email{font-family:ui-monospace,monospace;font-size:.8rem;color:var(--navy);font-weight:700}
-  .badge{display:inline-block;padding:.2rem .65rem;border-radius:99px;font-size:.7rem;font-weight:900;text-transform:uppercase;letter-spacing:.03em}
-  .badge.subscribed{background:#e6fff0;color:#086d32}
-  .badge.unsubscribed{background:#fff0f0;color:#a4001d}
-  .badge.pending{background:#fff8e1;color:#a66b00}
-
-  .pagination{display:flex;gap:.5rem;margin-top:1rem;justify-content:center;align-items:center;font-size:.82rem;color:var(--muted);font-weight:700}
-  .pagination button{
-    padding:.4rem .9rem;background:#fff;border-radius:8px;border:1.5px solid var(--line);
-    color:var(--navy);font-weight:800;font-size:.82rem;
-  }
-  .pagination button:hover:not(:disabled){border-color:var(--cyan)}
-  .pagination button:disabled{opacity:.4;cursor:not-allowed}
-
-  .search-box{
-    width:100%;padding:.75rem 1rem;border:1.5px solid var(--line);border-radius:11px;
-    font-family:inherit;font-size:.9rem;margin-bottom:1rem;
-  }
-  .search-box:focus{outline:none;border-color:var(--cyan)}
-
-  .loading{text-align:center;padding:2rem;color:var(--muted);font-weight:700}
-  .spinner{
-    display:inline-block;width:24px;height:24px;border:3px solid var(--line);
-    border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;
-  }
-  @keyframes spin{to{transform:rotate(360deg)}}
-
-  .hidden{display:none!important}
+/* dashboard */
+.wrap{max-width:1320px;margin:0 auto;padding:1.5rem}
+.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.5rem}
+.top h1{font-size:1.5rem;font-weight:800}
+.top small{color:var(--muted)}
+.btns{display:flex;gap:.6rem}
+.btn{padding:.55rem 1rem;border-radius:9px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-weight:600;font-size:.85rem}
+.btn.out{color:var(--rose)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem;margin-bottom:1rem}
+.stat{background:var(--card);border-radius:12px;padding:1.1rem 1.2rem;border-left:4px solid var(--c)}
+.stat span{font-size:.85rem;color:var(--muted);font-weight:500}
+.stat .num{display:block;font-size:2rem;font-weight:800;margin-top:.2rem}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:1rem;margin-bottom:1rem}
+.panel{background:var(--card);border-radius:12px;padding:1.1rem 1.2rem;min-width:0}
+.panel h2{font-size:1rem;font-weight:700;margin-bottom:.2rem}
+.panel p{font-size:.8rem;color:var(--muted);margin-bottom:.8rem}
+.box{position:relative;height:260px}
+.c8{grid-column:span 8}.c6{grid-column:span 6}.c4{grid-column:span 4}
+@media(max-width:960px){.c8,.c6,.c4{grid-column:span 12}}
+.tabs{display:flex;gap:.4rem;margin-bottom:1rem;flex-wrap:wrap}
+.tab{padding:.5rem 1rem;border-radius:8px;background:var(--bg);color:var(--muted);font-weight:600;font-size:.85rem}
+.tab.on{background:var(--navy);color:#fff}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:560px}
+th,td{padding:.65rem .7rem;text-align:left;font-size:.85rem;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--muted);background:var(--bg)}
+.tag{display:inline-block;padding:.15rem .6rem;border-radius:99px;font-size:.75rem;font-weight:600;background:var(--bg)}
+.tag.subscribed{background:#d9f7ec;color:#0a6a4a}.tag.unsubscribed{background:#fde3e7;color:#a3213a}
+.pager{display:flex;gap:.8rem;justify-content:center;align-items:center;margin-top:1rem;font-size:.85rem;color:var(--muted)}
+.pager button{padding:.4rem .8rem;border-radius:8px;background:var(--bg);color:var(--ink);font-weight:600}
+.pager button:disabled{opacity:.4}
+.empty{text-align:center;color:var(--muted);padding:2rem}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
-<!-- ================= LOGIN SCREEN ================= -->
-<div class="login-screen" id="loginScreen">
-  <form class="login-card" id="loginForm">
-    <h1>Admin Login</h1>
-    <p>Sign in to view analytics and subscribers.</p>
+<!-- LOGIN: only thing in the page until sign-in succeeds -->
+<div id="login">
+  <form class="lcard" id="form" autocomplete="on">
+    <h1>Admin sign in</h1>
+    <p>Solve the check, then sign in to open the dashboard.</p>
     <label for="email">Email</label>
     <input id="email" type="email" autocomplete="username" required>
     <label for="password">Password</label>
     <input id="password" type="password" autocomplete="current-password" required>
-    <button type="submit" id="loginBtn">Sign in</button>
-    <div class="login-msg" id="loginMsg"></div>
+    <label for="ans">Security check</label>
+    <div class="cap">
+      <b id="q" aria-live="polite">…</b>
+      <input id="ans" inputmode="numeric" autocomplete="off" required aria-label="Answer">
+      <button type="button" id="newq">New</button>
+    </div>
+    <button class="go" id="go" type="submit">Sign in</button>
+    <div id="msg" role="status"></div>
   </form>
 </div>
 
-<!-- ================= DASHBOARD ================= -->
-<div class="dash-screen" id="dashScreen">
-  <div class="wrap">
+<!-- The dashboard markup is not in the DOM until login succeeds -->
+<template id="dashTpl">
+<div class="wrap">
+  <div class="top">
+    <div><h1>Analytics dashboard</h1><small id="who"></small></div>
+    <div class="btns"><button class="btn" id="refresh">Refresh</button><button class="btn out" id="logout">Log out</button></div>
+  </div>
 
-    <div class="dash-header">
-      <div>
-        <h1>📊 Admin Dashboard</h1>
-        <div class="email" id="userEmail">—</div>
-      </div>
-      <button class="logout-btn" id="logoutBtn">Logout</button>
+  <div class="stats">
+    <div class="stat" style="--c:var(--blue)"><span>Pageviews, last 24h</span><b class="num" id="sPv">–</b></div>
+    <div class="stat" style="--c:var(--teal)"><span>Visitors, last 24h</span><b class="num" id="sVis">–</b></div>
+    <div class="stat" style="--c:var(--amber)"><span>Active subscribers</span><b class="num" id="sSub">–</b></div>
+    <div class="stat" style="--c:var(--rose)"><span>Partner clicks, 30 days</span><b class="num" id="sClk">–</b></div>
+  </div>
+
+  <div class="grid">
+    <div class="panel c8"><h2>Daily traffic</h2><p>Pageviews and unique visitors, last 14 days</p><div class="box"><canvas id="cTraffic"></canvas></div></div>
+    <div class="panel c4"><h2>Partner clicks</h2><p>Share by partner</p><div class="box"><canvas id="cPartner"></canvas></div></div>
+    <div class="panel c6"><h2>Traffic by hour</h2><p>Histogram of pageviews by hour of day (EST), last 30 days</p><div class="box"><canvas id="cHour"></canvas></div></div>
+    <div class="panel c6"><h2>Visits per visitor</h2><p>Histogram of how many pageviews each visitor made</p><div class="box"><canvas id="cFreq"></canvas></div></div>
+    <div class="panel c4"><h2>Devices</h2><p>Pageviews by device</p><div class="box"><canvas id="cDevice"></canvas></div></div>
+    <div class="panel c4"><h2>Event types</h2><p>All tracked events</p><div class="box"><canvas id="cEvent"></canvas></div></div>
+    <div class="panel c4"><h2>Traffic sources</h2><p>Top UTM sources</p><div class="box"><canvas id="cUtm"></canvas></div></div>
+    <div class="panel c12" style="grid-column:span 12"><h2>Subscribers over time</h2><p>New sign-ups per day, last 30 days</p><div class="box"><canvas id="cSubs"></canvas></div></div>
+  </div>
+
+  <div class="panel">
+    <div class="tabs">
+      <button class="tab on" data-t="subs">Subscribers</button>
+      <button class="tab" data-t="events">Visitor events</button>
+      <button class="tab" data-t="pages">Top pages</button>
     </div>
-
-    <!-- STAT CARDS -->
-    <div class="stats" id="stats">
-      <div class="stat-card blue">
-        <div class="label">Today — Pageviews</div>
-        <div class="value" id="statPageviews">—</div>
-        <div class="sub">Last 24h in EST</div>
-      </div>
-      <div class="stat-card green">
-        <div class="label">Today — Visitors</div>
-        <div class="value" id="statVisitors">—</div>
-        <div class="sub">Unique user IDs</div>
-      </div>
-      <div class="stat-card orange">
-        <div class="label">Total Subscribers</div>
-        <div class="value" id="statSubs">—</div>
-        <div class="sub">Active subscriptions</div>
-      </div>
-      <div class="stat-card red">
-        <div class="label">Partner Clicks</div>
-        <div class="value" id="statClicks">—</div>
-        <div class="sub">Last 30 days</div>
-      </div>
-    </div>
-
-    <!-- CHARTS -->
-    <div class="chart-grid">
-      <div class="panel">
-        <h2>📈 Daily Traffic (last 14 days)</h2>
-        <canvas id="trafficChart"></canvas>
-      </div>
-      <div class="panel">
-        <h2>🎯 Partner Performance</h2>
-        <canvas id="partnerChart"></canvas>
-      </div>
-    </div>
-
-    <!-- TABS -->
-    <div class="panel" style="margin-bottom:1.5rem">
-      <div class="tabs">
-        <button class="tab active" data-tab="subscribers">👥 Subscribers</button>
-        <button class="tab" data-tab="events">📋 Visitor Events</button>
-        <button class="tab" data-tab="pages">📄 Top Pages</button>
-      </div>
-
-      <!-- SUBSCRIBERS TAB -->
-      <div id="tab-subscribers">
-        <input type="search" class="search-box" id="searchSubs" placeholder="Search by email…">
-        <div id="subsTable"><div class="loading"><span class="spinner"></span></div></div>
-        <div class="pagination" id="subsPager"></div>
-      </div>
-
-      <!-- EVENTS TAB -->
-      <div id="tab-events" class="hidden">
-        <div id="eventsTable"><div class="loading"><span class="spinner"></span></div></div>
-        <div class="pagination" id="eventsPager"></div>
-      </div>
-
-      <!-- TOP PAGES TAB -->
-      <div id="tab-pages" class="hidden">
-        <div id="pagesTable"><div class="loading"><span class="spinner"></span></div></div>
-      </div>
-    </div>
-
+    <div id="t-subs"><input type="search" id="search" placeholder="Search by email" style="margin-bottom:1rem"><div class="scroll" id="subsT"></div><div class="pager" id="subsP"></div></div>
+    <div id="t-events" class="hidden"><div class="scroll" id="evT"></div><div class="pager" id="evP"></div></div>
+    <div id="t-pages" class="hidden"><div class="scroll" id="pgT"></div></div>
   </div>
 </div>
+</template>
 
-<!-- ================= SUPABASE + LOGIC ================= -->
-<script type="module">
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
-
-const SUPABASE_URL  = "https://ekqhkkdastbmnrhxbtsi.supabase.co";
+<script>
+const SUPABASE_URL = "https://ekqhkkdastbmnrhxbtsi.supabase.co";
 const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVrcWhra2Rhc3RibW5yaHhidHNpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4MTY5NTAsImV4cCI6MjExMTM5Mjk1MH0.3x20Sr99YrxJRJfBONU2PdXygK5cP3X08mekqVR3Mno";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "—").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const PAL = ["#2457f5","#0fb5a6","#f2a516","#e0475b","#7a5af8","#38b6ff","#8bc34a","#ff7a45"];
+const PAGE = 25;
+let charts = {}, captcha = 0, fails = 0, lockUntil = 0;
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_ANON);
-window.supabase = supabase;   // expose for console debugging
-
-// ---------- DOM refs ----------
-const $ = (id) => document.getElementById(id);
-const loginScreen = $("loginScreen");
-const dashScreen  = $("dashScreen");
-const loginForm   = $("loginForm");
-const loginBtn    = $("loginBtn");
-const loginMsg    = $("loginMsg");
-const userEmail   = $("userEmail");
-const logoutBtn   = $("logoutBtn");
-
-function showLoginError(msg) {
-  loginMsg.textContent = msg;
-  loginMsg.className = "login-msg error";
+/* ---------- Captcha: + - × ÷ ---------- */
+const rnd = (a, b) => crypto.getRandomValues(new Uint32Array(1))[0] % (b - a + 1) + a;
+function newCaptcha() {
+  const op = ["+", "−", "×", "÷"][rnd(0, 3)];
+  let a, b;
+  if (op === "+") { a = rnd(2, 20); b = rnd(2, 20); captcha = a + b; }
+  else if (op === "−") { a = rnd(10, 30); b = rnd(1, a - 1); captcha = a - b; }
+  else if (op === "×") { a = rnd(2, 9); b = rnd(2, 9); captcha = a * b; }
+  else { b = rnd(2, 9); captcha = rnd(2, 9); a = b * captcha; }
+  $("q").textContent = `${a} ${op} ${b} = ?`;
+  $("ans").value = "";
 }
-function showLoginInfo(msg) {
-  loginMsg.textContent = msg;
-  loginMsg.className = "login-msg info";
-}
+$("newq").onclick = newCaptcha;
+newCaptcha();
 
-// ---------- Login ----------
-loginForm.addEventListener("submit", async (e) => {
+const setMsg = (t, err) => { $("msg").textContent = t; $("msg").className = err ? "err" : ""; };
+
+$("form").addEventListener("submit", async e => {
   e.preventDefault();
-  loginBtn.disabled = true;
-  showLoginInfo("Signing in…");
-
-  const email    = $("email").value.trim();
-  const password = $("password").value;
-
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
-
-  if (error) {
-    showLoginError(error.message);
-    loginBtn.disabled = false;
-    return;
+  if (Date.now() < lockUntil) return setMsg("Too many attempts. Wait a minute and try again.", true);
+  if (Number($("ans").value.trim()) !== captcha || $("ans").value.trim() === "") {
+    if (++fails >= 5) { lockUntil = Date.now() + 60000; fails = 0; }
+    newCaptcha();
+    return setMsg("Wrong answer. Try the new question.", true);
   }
-
-  loginBtn.disabled = false;
-  await checkAuthAndShow();
+  $("go").disabled = true; setMsg("Signing in…");
+  const { error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("password").value });
+  $("go").disabled = false;
+  if (error) { newCaptcha(); return setMsg(error.message, true); }
+  $("password").value = "";
+  boot();
 });
 
-// ---------- Logout ----------
-logoutBtn.addEventListener("click", async () => {
-  await supabase.auth.signOut();
-  dashScreen.style.display = "none";
-  loginScreen.style.display = "grid";
-  loginForm.reset();
-  loginMsg.className = "login-msg";
-});
-
-// ---------- Auth gate ----------
-async function checkAuthAndShow() {
-  const { data: { session } } = await supabase.auth.getSession();
-  if (!session) {
-    loginScreen.style.display = "grid";
-    dashScreen.style.display = "none";
-    return;
+/* ---------- Auth gate ---------- */
+async function boot() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return showLogin();
+  $("login").classList.add("hidden");
+  if (!$("dash")) {
+    const d = document.createElement("div"); d.id = "dash";
+    d.appendChild($("dashTpl").content.cloneNode(true));
+    document.body.appendChild(d);
+    wire();
   }
-  loginScreen.style.display = "none";
-  dashScreen.style.display = "block";
-  userEmail.textContent = session.user.email;
-  await loadDashboard();
+  $("who").textContent = session.user.email;
+  loadAll();
+}
+function showLogin() {
+  $("dash")?.remove();
+  Object.values(charts).forEach(c => c.destroy()); charts = {};
+  $("login").classList.remove("hidden"); newCaptcha(); setMsg("");
 }
 
-// ---------- Load dashboard ----------
-async function loadDashboard() {
-  await Promise.all([
-    loadStats(),
-    loadTrafficChart(),
-    loadPartnerChart(),
-    loadSubscribers(1),
-    loadEvents(1),
-    loadTopPages(),
-  ]);
+function wire() {
+  $("logout").onclick = async () => { await sb.auth.signOut(); showLogin(); };
+  $("refresh").onclick = loadAll;
+  document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
+    document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === t));
+    ["subs", "events", "pages"].forEach(n => $("t-" + n).classList.toggle("hidden", n !== t.dataset.t));
+  });
+  let tm; $("search").oninput = e => { clearTimeout(tm); tm = setTimeout(() => { subsQ = e.target.value.trim(); loadSubs(1); }, 300); };
 }
 
-// ---------- STAT CARDS ----------
+/* ---------- Chart helper ---------- */
+Chart.defaults.font.family = "'IBM Plex Sans',system-ui,sans-serif";
+Chart.defaults.color = getComputedStyle(document.documentElement).getPropertyValue("--muted").trim() || "#5d6b85";
+function draw(id, cfg) {
+  charts[id]?.destroy();
+  cfg.options = Object.assign({ responsive: true, maintainAspectRatio: false }, cfg.options);
+  charts[id] = new Chart($(id), cfg);
+}
+const countBy = (rows, f) => rows.reduce((m, r) => { const k = f(r) || "unknown"; m[k] = (m[k] || 0) + 1; return m; }, {});
+const pieCfg = (type, obj) => {
+  const e = Object.entries(obj).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  return { type, data: { labels: e.map(x => x[0]), datasets: [{ data: e.map(x => x[1]), backgroundColor: PAL, borderWidth: 0 }] },
+    options: { plugins: { legend: { position: "bottom", labels: { boxWidth: 10 } } } } };
+};
+
+async function loadAll() {
+  await Promise.all([loadStats(), loadTraffic(), loadPartners(), loadEventCharts(), loadSubChart(), loadSubs(1), loadEvents(1), loadPages()]);
+}
+
 async function loadStats() {
-  const since = new Date(Date.now() - 24*60*60*1000).toISOString();
-
-  // Try the "est" view first, fall back to the base table
-  let { data: todayRows, error: err1 } = await supabase
-    .from("visitor_events_est")
-    .select("event_type, user_id, created_at_est")
-    .gte("created_at_est", since);
-
-  if (err1 || !todayRows) {
-    console.warn("[stats] visitor_events_est failed, falling back:", err1?.message);
-    const fb = await supabase
-      .from("visitor_events")
-      .select("event_type, user_id, created_at")
-      .gte("created_at", since);
-    todayRows = fb.data;
-  }
-
-  const today = todayRows || [];
-  const pageviews = today.filter(r => r.event_type === "pageview").length;
-  const uniqueVisitors = new Set(
-    today.filter(r => r.event_type === "pageview").map(r => r.user_id)
-  ).size;
-  $("statPageviews").textContent = pageviews.toLocaleString();
-  $("statVisitors").textContent = uniqueVisitors.toLocaleString();
-
-  const { count: subCount } = await supabase
-    .from("subscribers")
-    .select("*", { count: "exact", head: true })
-    .eq("status", "subscribed");
-  $("statSubs").textContent = (subCount ?? 0).toLocaleString();
-
-  const cutoff30 = new Date(Date.now() - 30*24*60*60*1000).toISOString();
-  const { count: clicks } = await supabase
-    .from("visitor_events")
-    .select("*", { count: "exact", head: true })
-    .eq("event_type", "partner_click")
-    .gte("created_at", cutoff30);
-  $("statClicks").textContent = (clicks ?? 0).toLocaleString();
+  const day = new Date(Date.now() - 864e5).toISOString();
+  const { data } = await sb.from("visitor_events_est").select("event_type,user_id").gte("created_at_est", day);
+  const pv = (data || []).filter(r => r.event_type === "pageview");
+  $("sPv").textContent = pv.length.toLocaleString();
+  $("sVis").textContent = new Set(pv.map(r => r.user_id)).size.toLocaleString();
+  const s = await sb.from("subscribers").select("*", { count: "exact", head: true }).eq("status", "subscribed");
+  $("sSub").textContent = (s.count ?? 0).toLocaleString();
+  const c = await sb.from("visitor_events_est").select("*", { count: "exact", head: true })
+    .eq("event_type", "partner_click").gte("created_at_est", new Date(Date.now() - 30 * 864e5).toISOString());
+  $("sClk").textContent = (c.count ?? 0).toLocaleString();
 }
 
-// ---------- TRAFFIC CHART ----------
-let trafficChart, partnerChart;
-async function loadTrafficChart() {
-  const { data } = await supabase
-    .from("admin_daily_stats")
-    .select("*")
-    .limit(14);
-
-  const rows = (data || []).reverse();
-  const labels = rows.map(r => new Date(r.day_est).toLocaleDateString("en-US", { month: "short", day: "numeric" }));
-  const pageviews = rows.map(r => Number(r.pageviews) || 0);
-  const visitors  = rows.map(r => Number(r.unique_visitors) || 0);
-
-  if (trafficChart) trafficChart.destroy();
-  trafficChart = new Chart($("trafficChart"), {
-    type: "line",
-    data: {
-      labels,
-      datasets: [
-        { label: "Pageviews", data: pageviews, borderColor: "#0a55ff", backgroundColor: "rgba(10,85,255,.1)", fill: true, tension: .35 },
-        { label: "Unique visitors", data: visitors, borderColor: "#00d95f", backgroundColor: "rgba(0,217,95,.1)", fill: true, tension: .35 },
-      ],
-    },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { position: "top" } },
-      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
-    },
-  });
+async function loadTraffic() {
+  const { data } = await sb.from("admin_daily_stats").select("*").limit(14);
+  const rows = (data || []).slice().reverse();
+  draw("cTraffic", { type: "line", data: {
+    labels: rows.map(r => new Date(r.day_est).toLocaleDateString("en-US", { month: "short", day: "numeric" })),
+    datasets: [
+      { label: "Pageviews", data: rows.map(r => +r.pageviews || 0), borderColor: PAL[0], backgroundColor: "rgba(36,87,245,.12)", fill: true, tension: .35 },
+      { label: "Visitors", data: rows.map(r => +r.unique_visitors || 0), borderColor: PAL[1], backgroundColor: "rgba(15,181,166,.12)", fill: true, tension: .35 }] },
+    options: { plugins: { legend: { position: "top" } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } } });
 }
 
-// ---------- PARTNER CHART ----------
-async function loadPartnerChart() {
-  const { data } = await supabase
-    .from("admin_partner_clicks")
-    .select("*")
-    .limit(8);
-
-  const rows = data || [];
-  const labels = rows.map(r => r.partner || "unknown");
-  const values = rows.map(r => Number(r.clicks) || 0);
-
-  if (partnerChart) partnerChart.destroy();
-  partnerChart = new Chart($("partnerChart"), {
-    type: "doughnut",
-    data: {
-      labels: labels.length ? labels : ["No clicks yet"],
-      datasets: [{
-        data: values.length ? values : [1],
-        backgroundColor: ["#0a55ff","#12d4ff","#00d95f","#7dff12","#f59e0b","#e54b4b","#8b5cf6","#06b6d4"],
-      }],
-    },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } } },
-    },
-  });
+async function loadPartners() {
+  const { data } = await sb.from("admin_partner_clicks").select("*").limit(8);
+  const o = {}; (data || []).forEach(r => o[r.partner || "unknown"] = +r.clicks || 0);
+  draw("cPartner", pieCfg("doughnut", Object.keys(o).length ? o : { "No clicks yet": 1 }));
 }
 
-// ---------- SUBSCRIBERS TABLE ----------
-const PAGE_SIZE = 25;
-let subsPage = 1, subsTotal = 0, subsSearch = "";
+async function loadEventCharts() {
+  const since = new Date(Date.now() - 30 * 864e5).toISOString();
+  const { data } = await sb.from("visitor_events_est")
+    .select("event_type,user_id,device,utm_source,created_at_est").gte("created_at_est", since)
+    .order("created_at_est", { ascending: false }).limit(5000);
+  const rows = data || [], pv = rows.filter(r => r.event_type === "pageview");
 
-async function loadSubscribers(page = 1) {
-  subsPage = page;
-  const container = $("subsTable");
-  container.innerHTML = '<div class="loading"><span class="spinner"></span></div>';
+  const hours = Array(24).fill(0);
+  pv.forEach(r => { const h = new Date(r.created_at_est).getHours(); if (!isNaN(h)) hours[h]++; });
+  draw("cHour", { type: "bar", data: { labels: hours.map((_, i) => i + ":00"), datasets: [{ label: "Pageviews", data: hours, backgroundColor: PAL[0], categoryPercentage: 1, barPercentage: .95 }] },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { ticks: { maxTicksLimit: 12 } } } } });
 
-  const from = (page - 1) * PAGE_SIZE;
-  const to = from + PAGE_SIZE - 1;
+  const per = countBy(pv, r => r.user_id), bins = { "1": 0, "2": 0, "3–5": 0, "6–10": 0, "11+": 0 };
+  Object.values(per).forEach(n => bins[n === 1 ? "1" : n === 2 ? "2" : n <= 5 ? "3–5" : n <= 10 ? "6–10" : "11+"]++);
+  draw("cFreq", { type: "bar", data: { labels: Object.keys(bins), datasets: [{ label: "Visitors", data: Object.values(bins), backgroundColor: PAL[1], categoryPercentage: 1, barPercentage: .95 }] },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } } });
 
-  let query = supabase
-    .from("subscribers")
-    .select("email, status, source, created_at, unsubscribed_at", { count: "exact" })
-    .order("created_at", { ascending: false })
-    .range(from, to);
-
-  if (subsSearch) query = query.ilike("email", `%${subsSearch}%`);
-
-  const { data, error, count } = await query;
-
-  if (error) {
-    console.error("[subscribers] error:", error);
-    container.innerHTML = `<p style="color:#a4001d">Error: ${error.message}</p>`;
-    return;
-  }
-
-  subsTotal = count || 0;
-
-  if (!data || !data.length) {
-    container.innerHTML = '<p style="text-align:center;color:#5b6b8c;padding:2rem">No subscribers yet.</p>';
-    $("subsPager").innerHTML = "";
-    return;
-  }
-
-  container.innerHTML = `
-    <table>
-      <thead><tr><th>Email</th><th>Status</th><th>Source</th><th>Created (EST)</th><th>Unsubscribed (EST)</th></tr></thead>
-      <tbody>
-        ${data.map(r => `
-          <tr>
-            <td class="email">${r.email || "—"}</td>
-            <td><span class="badge ${r.status || 'pending'}">${r.status || "—"}</span></td>
-            <td>${r.source || "—"}</td>
-            <td>${r.created_at ? new Date(r.created_at).toLocaleString("en-US",{timeZone:"America/New_York"}) : "—"}</td>
-            <td>${r.unsubscribed_at ? new Date(r.unsubscribed_at).toLocaleString("en-US",{timeZone:"America/New_York"}) : "—"}</td>
-          </tr>
-        `).join("")}
-      </tbody>
-    </table>
-  `;
-
-  renderPager("subsPager", page, subsTotal, loadSubscribers);
+  draw("cDevice", pieCfg("pie", countBy(pv, r => r.device)));
+  draw("cEvent", pieCfg("doughnut", countBy(rows, r => r.event_type)));
+  const u = countBy(rows.filter(r => r.utm_source), r => r.utm_source);
+  const ue = Object.entries(u).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  draw("cUtm", { type: "bar", data: { labels: ue.map(x => x[0]), datasets: [{ data: ue.map(x => x[1]), backgroundColor: PAL[2] }] },
+    options: { indexAxis: "y", plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { precision: 0 } } } } });
 }
 
-// ---------- EVENTS TABLE ----------
-// Try visitor_events_est first; fall back to the base visitor_events table
-// so newer event types (partner_click, outbound_click, time_spent) always show.
-let eventsPage = 1, eventsTotal = 0;
-
-async function loadEvents(page = 1) {
-  eventsPage = page;
-  const container = $("eventsTable");
-  container.innerHTML = '<div class="loading"><span class="spinner"></span></div>';
-
-  const from = (page - 1) * PAGE_SIZE;
-  const to = from + PAGE_SIZE - 1;
-
-  // Attempt 1: the "est" view
-  let { data, error, count } = await supabase
-    .from("visitor_events_est")
-    .select("event_type, page_name, partner, device, utm_source, created_at, created_at_est", { count: "exact" })
-    .order("created_at_est", { ascending: false, nullsFirst: false })
-    .range(from, to);
-
-  if (error) {
-    console.warn("[events] visitor_events_est error, falling back:", error.message);
-    const fb = await supabase
-      .from("visitor_events")
-      .select("event_type, page_name, partner, device, utm_source, created_at", { count: "exact" })
-      .order("created_at", { ascending: false })
-      .range(from, to);
-    data = fb.data;
-    error = fb.error;
-    count = fb.count;
-  }
-
-  if (error) {
-    console.error("[events] error:", error);
-    container.innerHTML = `<p style="color:#a4001d">Error: ${error.message}</p>`;
-    return;
-  }
-
-  eventsTotal = count || 0;
-
-  if (!data || !data.length) {
-    container.innerHTML = '<p style="text-align:center;color:#5b6b8c;padding:2rem">No events yet.</p>';
-    $("eventsPager").innerHTML = "";
-    return;
-  }
-
-  const tsOf = (r) => r.created_at_est || r.created_at || null;
-  const fmt  = (iso) => iso
-    ? new Date(iso).toLocaleString("en-US", { timeZone: "America/New_York" })
-    : "—";
-
-  container.innerHTML = `
-    <table>
-      <thead><tr><th>Time (EST)</th><th>Event</th><th>Page</th><th>Partner</th><th>Device</th><th>UTM Source</th></tr></thead>
-      <tbody>
-        ${data.map(r => `
-          <tr>
-            <td>${fmt(tsOf(r))}</td>
-            <td><span class="badge" style="background:#eef4ff;color:#0a55ff">${r.event_type || "—"}</span></td>
-            <td>${r.page_name || "—"}</td>
-            <td>${r.partner || "—"}</td>
-            <td>${r.device || "—"}</td>
-            <td>${r.utm_source || "—"}</td>
-          </tr>
-        `).join("")}
-      </tbody>
-    </table>
-  `;
-
-  renderPager("eventsPager", page, eventsTotal, loadEvents);
+async function loadSubChart() {
+  const since = new Date(Date.now() - 30 * 864e5).toISOString();
+  const { data } = await sb.from("subscribers").select("created_at").gte("created_at", since).limit(5000);
+  const m = countBy(data || [], r => new Date(r.created_at).toLocaleDateString("en-CA"));
+  const days = Array.from({ length: 30 }, (_, i) => new Date(Date.now() - (29 - i) * 864e5).toLocaleDateString("en-CA"));
+  draw("cSubs", { type: "bar", data: { labels: days.map(d => d.slice(5)), datasets: [{ label: "New subscribers", data: days.map(d => m[d] || 0), backgroundColor: PAL[4] }] },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } } });
 }
 
-// ---------- TOP PAGES TABLE ----------
-async function loadTopPages() {
-  const container = $("pagesTable");
-  container.innerHTML = '<div class="loading"><span class="spinner"></span></div>';
-
-  const { data, error } = await supabase
-    .from("admin_top_pages")
-    .select("*")
-    .limit(20);
-
-  if (error) {
-    console.error("[top pages] error:", error);
-    container.innerHTML = `<p style="color:#a4001d">Error: ${error.message}</p>`;
-    return;
-  }
-
-  if (!data || !data.length) {
-    container.innerHTML = '<p style="text-align:center;color:#5b6b8c;padding:2rem">No pageviews yet.</p>';
-    return;
-  }
-
-  container.innerHTML = `
-    <table>
-      <thead><tr><th>Page</th><th>Views</th><th>Unique Users</th></tr></thead>
-      <tbody>
-        ${data.map(r => `
-          <tr>
-            <td>${r.page_name || "Home"}</td>
-            <td><b>${Number(r.views || 0).toLocaleString()}</b></td>
-            <td>${Number(r.unique_users || 0).toLocaleString()}</td>
-          </tr>
-        `).join("")}
-      </tbody>
-    </table>
-  `;
+/* ---------- Tables (all values escaped) ---------- */
+const est = v => v ? new Date(v).toLocaleString("en-US", { timeZone: "America/New_York" }) : "—";
+let subsQ = "";
+function pager(id, page, total, fn) {
+  const n = Math.max(1, Math.ceil(total / PAGE)), el = $(id);
+  if (n <= 1) { el.innerHTML = ""; return; }
+  el.innerHTML = `<button ${page === 1 ? "disabled" : ""}>Previous</button><span>Page ${page} of ${n}</span><button ${page === n ? "disabled" : ""}>Next</button>`;
+  const [p, nx] = el.querySelectorAll("button"); p.onclick = () => fn(page - 1); nx.onclick = () => fn(page + 1);
+}
+async function loadSubs(page) {
+  let q = sb.from("subscribers").select("email,status,source,created_at,unsubscribed_at", { count: "exact" })
+    .order("created_at", { ascending: false }).range((page - 1) * PAGE, page * PAGE - 1);
+  if (subsQ) q = q.ilike("email", `%${subsQ}%`);
+  const { data, error, count } = await q;
+  if (error) { $("subsT").innerHTML = `<div class="empty">${esc(error.message)}</div>`; return; }
+  if (!data?.length) { $("subsT").innerHTML = '<div class="empty">No subscribers found.</div>'; $("subsP").innerHTML = ""; return; }
+  $("subsT").innerHTML = `<table><thead><tr><th>Email</th><th>Status</th><th>Source</th><th>Joined (EST)</th><th>Left (EST)</th></tr></thead><tbody>${
+    data.map(r => `<tr><td>${esc(r.email)}</td><td><span class="tag ${r.status === "subscribed" ? "subscribed" : r.status === "unsubscribed" ? "unsubscribed" : ""}">${esc(r.status)}</span></td><td>${esc(r.source)}</td><td>${est(r.created_at)}</td><td>${est(r.unsubscribed_at)}</td></tr>`).join("")}</tbody></table>`;
+  pager("subsP", page, count || 0, loadSubs);
+}
+async function loadEvents(page) {
+  const { data, error, count } = await sb.from("visitor_events_est")
+    .select("event_type,page_name,partner,device,utm_source,created_at_est", { count: "exact" })
+    .order("created_at_est", { ascending: false }).range((page - 1) * PAGE, page * PAGE - 1);
+  if (error) { $("evT").innerHTML = `<div class="empty">${esc(error.message)}</div>`; return; }
+  if (!data?.length) { $("evT").innerHTML = '<div class="empty">No events yet.</div>'; $("evP").innerHTML = ""; return; }
+  $("evT").innerHTML = `<table><thead><tr><th>Time (EST)</th><th>Event</th><th>Page</th><th>Partner</th><th>Device</th><th>UTM source</th></tr></thead><tbody>${
+    data.map(r => `<tr><td>${r.created_at_est ? esc(new Date(r.created_at_est).toLocaleString("en-US")) : "—"}</td><td><span class="tag">${esc(r.event_type)}</span></td><td>${esc(r.page_name)}</td><td>${esc(r.partner)}</td><td>${esc(r.device)}</td><td>${esc(r.utm_source)}</td></tr>`).join("")}</tbody></table>`;
+  pager("evP", page, count || 0, loadEvents);
+}
+async function loadPages() {
+  const { data, error } = await sb.from("admin_top_pages").select("*").limit(20);
+  if (error) { $("pgT").innerHTML = `<div class="empty">${esc(error.message)}</div>`; return; }
+  if (!data?.length) { $("pgT").innerHTML = '<div class="empty">No pageviews yet.</div>'; return; }
+  $("pgT").innerHTML = `<table><thead><tr><th>Page</th><th>Views</th><th>Unique users</th></tr></thead><tbody>${
+    data.map(r => `<tr><td>${esc(r.page_name || "Home")}</td><td><b>${(+r.views || 0).toLocaleString()}</b></td><td>${(+r.unique_users || 0).toLocaleString()}</td></tr>`).join("")}</tbody></table>`;
 }
 
-// ---------- PAGINATION ----------
-function renderPager(containerId, currentPage, total, loaderFn) {
-  const container = $(containerId);
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  if (totalPages <= 1) { container.innerHTML = ""; return; }
-
-  container.innerHTML = `
-    <button ${currentPage === 1 ? "disabled" : ""} data-p="${currentPage - 1}">← Prev</button>
-    <span>Page ${currentPage} of ${totalPages}</span>
-    <button ${currentPage === totalPages ? "disabled" : ""} data-p="${currentPage + 1}">Next →</button>
-  `;
-
-  container.querySelectorAll("button[data-p]").forEach(btn => {
-    btn.addEventListener("click", () => loaderFn(Number(btn.dataset.p)));
-  });
-}
-
-// ---------- TAB SWITCHING ----------
-document.querySelectorAll(".tab").forEach(tab => {
-  tab.addEventListener("click", () => {
-    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-    tab.classList.add("active");
-    const target = tab.dataset.tab;
-    $("tab-subscribers").classList.toggle("hidden", target !== "subscribers");
-    $("tab-events").classList.toggle("hidden", target !== "events");
-    $("tab-pages").classList.toggle("hidden", target !== "pages");
-
-    // Refresh the newly-visible tab so latest data shows immediately
-    if (target === "events")      loadEvents(1);
-    if (target === "subscribers") loadSubscribers(1);
-    if (target === "pages")       loadTopPages();
-  });
-});
-
-// ---------- SEARCH (debounced) ----------
-let searchTimer;
-$("searchSubs").addEventListener("input", (e) => {
-  clearTimeout(searchTimer);
-  searchTimer = setTimeout(() => {
-    subsSearch = e.target.value.trim();
-    loadSubscribers(1);
-  }, 300);
-});
-
-// ---------- BOOT ----------
-checkAuthAndShow();
+boot();
 </script>
-
 </body>
 </html>
