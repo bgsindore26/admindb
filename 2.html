@@ -147,16 +147,14 @@ code{background:var(--bg);padding:.1rem .4rem;border-radius:5px;font-size:.78rem
 
 <script>
 /* ============================================================
-   EDIT THESE TWO LINES ONLY:
-   1. SUPABASE_URL   → must be ivvugmutmfmiqgvejagn project
-   2. SUPABASE_ANON  → anon key whose JWT contains
-                       "ref":"ivvugmutmfmiqgvejagn"
+   FIXED CONFIG — URL and anon key now belong to the SAME project.
+   Project ref inside the JWT is "ekqhkkdastbmnrhxbtsi",
+   so the URL must match: https://ekqhkkdastbmnrhxbtsi.supabase.co
    ============================================================ */
-const SUPABASE_URL  = "https://ivvugmutmfmiqgvejagn.supabase.co";
-const SUPABASE_ANON = "PASTE_IVVUGMUTMFMIQGVEJAGN_ANON_KEY_HERE";
+const SUPABASE_URL  = "https://ekqhkkdastbmnrhxbtsi.supabase.co";
+const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVrcWhra2Rhc3RibW5yaHhidHNpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4MTY5NTAsImV4cCI6MjExMTM5Mjk1MH0.3x20Sr99YrxJRJfBONU2PdXygK5cP3X08mekqVR3Mno";
 
 const TRACK_BASE = "https://track.mypersonalcreditscore.com/c/";
-/* ============================================================ */
 
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
 const $ = id => document.getElementById(id);
@@ -247,10 +245,7 @@ function pieCfg(type, obj){
 }
 
 async function loadLinks(){
-  const { data, error } = await sb.from("links")
-    .select("id,slug,name,destination,active,utm_source,utm_campaign,subid")
-    .order("id");
-  if (error) { console.error("links:", error); allLinks = []; return; }
+  const { data } = await sb.from("links").select("id,slug,name,destination,active,utm_source,utm_campaign,subid").order("id");
   allLinks = data || [];
   const sel = $("linkSel");
   sel.innerHTML = '<option value="">All links</option>' + allLinks.map(l =>
@@ -291,6 +286,7 @@ async function loadStats(){
   $("oWeek").textContent  = (ow.count ?? 0).toLocaleString();
   $("oMonth").textContent = (om.count ?? 0).toLocaleString();
 
+  // unique IPs in 30d
   let uq = sb.from("clicks").select("ip").gte("clicked_at", month).limit(5000);
   if (state.linkId) uq = uq.eq("link_id", state.linkId);
   const { data: ips } = await uq;
@@ -305,10 +301,10 @@ async function loadCharts(){
     .select("clicked_at,country,region,city,device_type,os,browser,subid")
     .gte("clicked_at", since).limit(10000);
   if (state.linkId) q = q.eq("link_id", state.linkId);
-  const { data, error } = await q;
-  if (error) console.error("charts:", error);
+  const { data } = await q;
   const rows = data || [];
 
+  // daily series (last 30 days regardless of range, but filtered by link)
   const days = Array.from({length:30}, (_,i)=>new Date(Date.now()-(29-i)*864e5).toLocaleDateString("en-CA"));
   const perDay = countBy(rows, r => new Date(r.clicked_at).toLocaleDateString("en-CA"));
   draw("cDaily", { type:"line", data: { labels: days.map(d=>d.slice(5)), datasets: [{
@@ -321,6 +317,7 @@ async function loadCharts(){
   draw("cOs",      pieCfg("doughnut", countBy(rows, r=>r.os)));
   draw("cCountry", pieCfg("pie",      countBy(rows, r=>r.country)));
 
+  // regions table
   const reg = {};
   rows.forEach(r => {
     const k = `${r.country||"?"} · ${r.region||"?"}`;
@@ -331,6 +328,7 @@ async function loadCharts(){
     ? `<table><thead><tr><th>Region</th><th>Clicks</th></tr></thead><tbody>${regRows.map(([k,n])=>`<tr><td>${esc(k)}</td><td><b>${n}</b></td></tr>`).join("")}</tbody></table>`
     : '<div class="empty">No data yet.</div>';
 
+  // subids table
   const sub = countBy(rows.filter(r=>r.subid), r=>r.subid);
   const subRows = Object.entries(sub).sort((a,b)=>b[1]-a[1]);
   $("tSubids").innerHTML = subRows.length
@@ -340,6 +338,7 @@ async function loadCharts(){
 
 /* ---------- links table ---------- */
 async function loadLinksTable(){
+  // click counts per link
   const { data: counts } = await sb.from("clicks").select("link_id");
   const perLink = countBy(counts || [], r => r.link_id);
 
