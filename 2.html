@@ -147,8 +147,9 @@ code{background:var(--bg);padding:.1rem .4rem;border-radius:5px;font-size:.78rem
 
 <script>
 const SUPABASE_URL = "https://ivvugmutmfmiqgvejagn.supabase.co";
-const SUPABASE_ANON = "PASTE_YOUR_ANON_KEY_HERE";
-const TRACK_BASE = "https://track.mypersonalcreditscore.com/c/";
+const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVrcWhra2Rhc3RibW5yaHhidHNpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4MTY5NTAsImV4cCI6MjExMTM5Mjk1MH0.3x20Sr99YrxJRJfBONU2PdXygK5cP3X08mekqVR3Mno";
+
+  const TRACK_BASE = "https://track.mypersonalcreditscore.com/c/";
 
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
 const $ = id => document.getElementById(id);
