@@ -225,6 +225,7 @@ const SUPABASE_URL  = "https://ekqhkkdastbmnrhxbtsi.supabase.co";
 const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVrcWhra2Rhc3RibW5yaHhidHNpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4MTY5NTAsImV4cCI6MjExMTM5Mjk1MH0.3x20Sr99YrxJRJfBONU2PdXygK5cP3X08mekqVR3Mno";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON);
+window.supabase = supabase;   // expose for console debugging
 
 // ---------- DOM refs ----------
 const $ = (id) => document.getElementById(id);
@@ -254,7 +255,7 @@ loginForm.addEventListener("submit", async (e) => {
   const email    = $("email").value.trim();
   const password = $("password").value;
 
-  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
 
   if (error) {
     showLoginError(error.message);
@@ -262,7 +263,6 @@ loginForm.addEventListener("submit", async (e) => {
     return;
   }
 
-  // Success — data.session and data.user are set
   loginBtn.disabled = false;
   await checkAuthAndShow();
 });
@@ -304,14 +304,28 @@ async function loadDashboard() {
 
 // ---------- STAT CARDS ----------
 async function loadStats() {
-  const { data: todayRows } = await supabase
+  const since = new Date(Date.now() - 24*60*60*1000).toISOString();
+
+  // Try the "est" view first, fall back to the base table
+  let { data: todayRows, error: err1 } = await supabase
     .from("visitor_events_est")
     .select("event_type, user_id, created_at_est")
-    .gte("created_at_est", new Date(Date.now() - 24*60*60*1000).toISOString());
+    .gte("created_at_est", since);
+
+  if (err1 || !todayRows) {
+    console.warn("[stats] visitor_events_est failed, falling back:", err1?.message);
+    const fb = await supabase
+      .from("visitor_events")
+      .select("event_type, user_id, created_at")
+      .gte("created_at", since);
+    todayRows = fb.data;
+  }
 
   const today = todayRows || [];
   const pageviews = today.filter(r => r.event_type === "pageview").length;
-  const uniqueVisitors = new Set(today.filter(r => r.event_type === "pageview").map(r => r.user_id)).size;
+  const uniqueVisitors = new Set(
+    today.filter(r => r.event_type === "pageview").map(r => r.user_id)
+  ).size;
   $("statPageviews").textContent = pageviews.toLocaleString();
   $("statVisitors").textContent = uniqueVisitors.toLocaleString();
 
@@ -323,10 +337,10 @@ async function loadStats() {
 
   const cutoff30 = new Date(Date.now() - 30*24*60*60*1000).toISOString();
   const { count: clicks } = await supabase
-    .from("visitor_events_est")
+    .from("visitor_events")
     .select("*", { count: "exact", head: true })
     .eq("event_type", "partner_click")
-    .gte("created_at_est", cutoff30);
+    .gte("created_at", cutoff30);
   $("statClicks").textContent = (clicks ?? 0).toLocaleString();
 }
 
@@ -412,6 +426,7 @@ async function loadSubscribers(page = 1) {
   const { data, error, count } = await query;
 
   if (error) {
+    console.error("[subscribers] error:", error);
     container.innerHTML = `<p style="color:#a4001d">Error: ${error.message}</p>`;
     return;
   }
@@ -445,7 +460,10 @@ async function loadSubscribers(page = 1) {
 }
 
 // ---------- EVENTS TABLE ----------
+// Try visitor_events_est first; fall back to the base visitor_events table
+// so newer event types (partner_click, outbound_click, time_spent) always show.
 let eventsPage = 1, eventsTotal = 0;
+
 async function loadEvents(page = 1) {
   eventsPage = page;
   const container = $("eventsTable");
@@ -454,13 +472,27 @@ async function loadEvents(page = 1) {
   const from = (page - 1) * PAGE_SIZE;
   const to = from + PAGE_SIZE - 1;
 
-  const { data, error, count } = await supabase
+  // Attempt 1: the "est" view
+  let { data, error, count } = await supabase
     .from("visitor_events_est")
-    .select("event_type, page_name, partner, device, utm_source, created_at_est", { count: "exact" })
-    .order("created_at_est", { ascending: false })
+    .select("event_type, page_name, partner, device, utm_source, created_at, created_at_est", { count: "exact" })
+    .order("created_at_est", { ascending: false, nullsFirst: false })
     .range(from, to);
 
   if (error) {
+    console.warn("[events] visitor_events_est error, falling back:", error.message);
+    const fb = await supabase
+      .from("visitor_events")
+      .select("event_type, page_name, partner, device, utm_source, created_at", { count: "exact" })
+      .order("created_at", { ascending: false })
+      .range(from, to);
+    data = fb.data;
+    error = fb.error;
+    count = fb.count;
+  }
+
+  if (error) {
+    console.error("[events] error:", error);
     container.innerHTML = `<p style="color:#a4001d">Error: ${error.message}</p>`;
     return;
   }
@@ -473,13 +505,18 @@ async function loadEvents(page = 1) {
     return;
   }
 
+  const tsOf = (r) => r.created_at_est || r.created_at || null;
+  const fmt  = (iso) => iso
+    ? new Date(iso).toLocaleString("en-US", { timeZone: "America/New_York" })
+    : "—";
+
   container.innerHTML = `
     <table>
       <thead><tr><th>Time (EST)</th><th>Event</th><th>Page</th><th>Partner</th><th>Device</th><th>UTM Source</th></tr></thead>
       <tbody>
         ${data.map(r => `
           <tr>
-            <td>${r.created_at_est ? new Date(r.created_at_est).toLocaleString("en-US") : "—"}</td>
+            <td>${fmt(tsOf(r))}</td>
             <td><span class="badge" style="background:#eef4ff;color:#0a55ff">${r.event_type || "—"}</span></td>
             <td>${r.page_name || "—"}</td>
             <td>${r.partner || "—"}</td>
@@ -505,6 +542,7 @@ async function loadTopPages() {
     .limit(20);
 
   if (error) {
+    console.error("[top pages] error:", error);
     container.innerHTML = `<p style="color:#a4001d">Error: ${error.message}</p>`;
     return;
   }
@@ -556,6 +594,11 @@ document.querySelectorAll(".tab").forEach(tab => {
     $("tab-subscribers").classList.toggle("hidden", target !== "subscribers");
     $("tab-events").classList.toggle("hidden", target !== "events");
     $("tab-pages").classList.toggle("hidden", target !== "pages");
+
+    // Refresh the newly-visible tab so latest data shows immediately
+    if (target === "events")      loadEvents(1);
+    if (target === "subscribers") loadSubscribers(1);
+    if (target === "pages")       loadTopPages();
   });
 });
 
